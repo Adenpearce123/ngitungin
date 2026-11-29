@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ngitungin: kalkulator, penghitung luas trapesium, generator deret, dan penghitung diskon gratis.">
+    <meta name="theme-color" content="#f3f1ec">
+    <title>Ngitungin — Alat Hitung Simpel</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- ==================== TOPBAR / NAVIGASI ==================== -->
+    <header class="topbar">
+        <div class="topbar-brand">
+            <span class="brand-tag" aria-hidden="true">∑</span>
+            <div class="brand-meta">
+                <strong>ngitungin</strong>
+                <span>Alat hitung simpel</span>
+            </div>
+        </div>
+
+        <nav class="topbar-nav" aria-label="Menu Utama">
+            <button class="nav-tab aktif" id="nav-menu" onclick="tampilMenu()">
+                Menu
+            </button>
+            <button class="nav-tab" id="nav-1" onclick="bukaSection(1)">
+                Kalkulator
+            </button>
+            <button class="nav-tab" id="nav-2" onclick="bukaSection(2)">
+                Luas Trapesium
+            </button>
+            <button class="nav-tab" id="nav-3" onclick="bukaSection(3)">
+                Deret Bilangan
+            </button>
+            <button class="nav-tab" id="nav-4" onclick="bukaSection(4)">
+                Diskon
+            </button>
+        </nav>
+    </header>
+
+    <!-- ==================== MAIN ==================== -->
+    <main class="workspace">
+
+        <!-- ===== SECTION 0: MENU PILIHAN ===== -->
+        <section id="sec-menu" class="section aktif">
+            <div class="sec-head">
+                <div>
+                    <p class="eyebrow">NGITUNGIN / ALAT HITUNG HARIAN</p>
+                    <h1>Mau hitung apa?</h1>
+                </div>
+                <span class="mono-status">4 ALAT TERSEDIA</span>
+            </div>
+
+            <div class="menu-board">
+                <div class="menu-list">
+                    <button class="menu-row" onclick="bukaSection(1)">
+                        <span class="row-index" aria-hidden="true">01</span>
+                        <div class="row-body">
+                            <strong>Kalkulator</strong>
+                            <span>Operasi dasar, riwayat hitung, dan dukungan keyboard.</span>
+                        </div>
+                        <span class="row-action">Buka &rarr;</span>
+                    </button>
+
+                    <button class="menu-row" onclick="bukaSection(2)">
+                        <span class="row-index" aria-hidden="true">02</span>
+                        <div class="row-body">
+                            <strong>Luas trapesium</strong>
+                            <span>Hitung luas dengan langkah rumus dan pratinjau bentuk.</span>
+                        </div>
+                        <span class="row-action">Buka &rarr;</span>
+                    </button>
+
+                    <button class="menu-row" onclick="bukaSection(3)">
+                        <span class="row-index" aria-hidden="true">03</span>
+                        <div class="row-body">
+                            <strong>Deret angka</strong>
+                            <span>Buat rentang angka dan saring berdasarkan kelipatan.</span>
+                        </div>
+                        <span class="row-action">Buka &rarr;</span>
+                    </button>
+
+                    <button class="menu-row" onclick="bukaSection(4)">
+                        <span class="row-index" aria-hidden="true">04</span>
+                        <div class="row-body">
+                            <strong>Hitung diskon</strong>
+                            <span>Lihat harga setelah diskon dan berapa banyak kamu hemat.</span>
+                        </div>
+                        <span class="row-action">Buka &rarr;</span>
+                    </button>
+                </div>
+
+                <form class="prompt-bar" onsubmit="prosesPilihanMenu(event)">
+                    <label for="input-pilihan" class="prompt-label">Buka alat nomor</label>
+                    <div class="prompt-controls">
+                        <input
+                            type="text"
+                            id="input-pilihan"
+                            maxlength="1"
+                            inputmode="numeric"
+                            placeholder="1 / 2 / 3 / 4"
+                            autocomplete="off"
+                            aria-describedby="pilihan-error"
+                        >
+                        <button type="submit" class="btn btn-accent">Jalankan</button>
+                    </div>
+                    <p class="prompt-error" id="pilihan-error" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== SECTION 1: KALKULATOR ===== -->
+        <section id="sec-1" class="section">
+            <div class="sec-head">
+                <div>
+                    <p class="eyebrow">ALAT 01 / ARITMATIKA</p>
+                    <h1>Kalkulator</h1>
+                </div>
+                <button class="btn btn-outline" onclick="tampilMenu()">&larr; Kembali ke Menu</button>
+            </div>
+
+            <div class="split-2">
+                <!-- Unit Kalkulator -->
+                <div class="box">
+                    <div class="box-head">
+                        <span>UNIT HITUNG</span>
+                        <span class="kbd-hint">Keyboard Aktif</span>
+                    </div>
+
+                    <div class="kalku-screen">
+                        <div class="kalku-expr" id="kalku-expr"></div>
+                        <div class="kalku-val" id="kalku-val">0</div>
+                    </div>
+
+                    <div class="kalku-pad">
+                        <button class="pad-btn fn-danger" onclick="kalku_clear()">AC</button>
+                        <button class="pad-btn fn-danger" onclick="kalku_hapusSatu()">DEL</button>
+                        <button class="pad-btn fn-op"     onclick="kalku_inputOp('%')">%</button>
+                        <button class="pad-btn fn-op"     onclick="kalku_inputOp('÷')">÷</button>
+
+                        <button class="pad-btn" onclick="kalku_inputAngka('7')">7</button>
+                        <button class="pad-btn" onclick="kalku_inputAngka('8')">8</button>
+                        <button class="pad-btn" onclick="kalku_inputAngka('9')">9</button>
+                        <button class="pad-btn fn-op" onclick="kalku_inputOp('×')">×</button>
+
+                        <button class="pad-btn" onclick="kalku_inputAngka('4')">4</button>
+                        <button class="pad-btn" onclick="kalku_inputAngka('5')">5</button>
+                        <button class="pad-btn" onclick="kalku_inputAngka('6')">6</button>
+                        <button class="pad-btn fn-op" onclick="kalku_inputOp('−')">−</button>
+
+                        <button class="pad-btn" onclick="kalku_inputAngka('1')">1</button>
+                        <button class="pad-btn" onclick="kalku_inputAngka('2')">2</button>
+                        <button class="pad-btn" onclick="kalku_inputAngka('3')">3</button>
+                        <button class="pad-btn fn-op" onclick="kalku_inputOp('+')">+</button>
+
+                        <button class="pad-btn" onclick="kalku_toggleNegatif()">+/−</button>
+                        <button class="pad-btn" onclick="kalku_inputAngka('0')">0</button>
+                        <button class="pad-btn" onclick="kalku_inputTitik()">.</button>
+                        <button class="pad-btn fn-eq" onclick="kalku_hitung()">=</button>
+                    </div>
+                </div>
+
+                <!-- Riwayat -->
+                <div class="box">
+                    <div class="box-head">
+                        <span>LOG RIWAYAT</span>
+                        <button class="btn-text" onclick="kalku_hapusRiwayat()">Bersihkan</button>
+                    </div>
+                    <div class="kalku-history" id="kalku-history">
+                        <div class="empty-note" id="history-empty">Belum ada operasi yang dijalankan.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECTION 2: LUAS TRAPESIUM ===== -->
+        <section id="sec-2" class="section">
+            <div class="sec-head">
+                <div>
+                    <p class="eyebrow">ALAT 02 / GEOMETRI</p>
+                    <h1>Luas Trapesium</h1>
+                </div>
+                <button class="btn btn-outline" onclick="tampilMenu()">&larr; Kembali ke Menu</button>
+            </div>
+
+            <div class="split-2">
+                <!-- Input Dimensi -->
+                <div class="box">
+                    <div class="box-head">
+                        <span>PARAMETER DIMENSI</span>
+                        <span class="formula-tag">L = ((a + b) / 2) × t</span>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="trap-a">Sisi Atas (a)</label>
+                            <input type="number" id="trap-a" placeholder="0" min="0" step="any" oninput="trap_preview()">
+                        </div>
+                        <div class="field">
+                            <label for="trap-b">Sisi Bawah (b)</label>
+                            <input type="number" id="trap-b" placeholder="0" min="0" step="any" oninput="trap_preview()">
+                        </div>
+                        <div class="field">
+                            <label for="trap-t">Tinggi (t)</label>
+                            <input type="number" id="trap-t" placeholder="0" min="0" step="any" oninput="trap_preview()">
+                        </div>
+                        <div class="field">
+                            <label for="trap-satuan">Satuan</label>
+                            <select id="trap-satuan" onchange="trap_preview()">
+                                <option value="cm">cm</option>
+                                <option value="m">m</option>
+                                <option value="mm">mm</option>
+                                <option value="km">km</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-accent full-w" onclick="trap_hitung()">Hitung Luas</button>
+
+                    <div id="trap-result" class="output-panel empty" aria-live="polite">
+                        <p>Masukkan nilai a, b, dan t lalu tekan Hitung Luas.</p>
+                    </div>
+                </div>
+
+                <!-- Diagram SVG & Ringkasan -->
+                <div class="stack">
+                    <div class="box">
+                        <div class="box-head">
+                            <span>DIAGRAM PROPORSI</span>
+                        </div>
+                        <div class="svg-stage">
+                            <svg id="trap-svg" width="100%" viewBox="0 0 320 195" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="trap-svg-title">
+                                <title id="trap-svg-title">Pratinjau bentuk trapesium</title>
+                                <polygon id="trap-shape"
+                                    points="70,155 250,155 225,50 95,50"
+                                    fill="rgba(217, 72, 15, 0.08)"
+                                    stroke="#d9480f"
+                                    stroke-width="2"
+                                    stroke-linejoin="round"/>
+                                <line x1="95" y1="36" x2="225" y2="36" stroke="#141413" stroke-width="1" stroke-dasharray="3,3"/>
+                                <text id="trap-label-a" x="160" y="27" text-anchor="middle" fill="#141413" font-size="12" font-weight="600">a</text>
+                                <line x1="70" y1="170" x2="250" y2="170" stroke="#141413" stroke-width="1" stroke-dasharray="3,3"/>
+                                <text id="trap-label-b" x="160" y="185" text-anchor="middle" fill="#141413" font-size="12" font-weight="600">b</text>
+                                <line x1="34" y1="50" x2="34" y2="155" stroke="#6b6962" stroke-width="1" stroke-dasharray="3,3"/>
+                                <text id="trap-label-t" x="20" y="107" text-anchor="middle" fill="#6b6962" font-size="12" font-weight="600">t</text>
+                            </svg>
+                        </div>
+                        <p class="svg-caption" id="trap-vis-desc">Pratinjau akan menyesuaikan rasio sisi secara otomatis.</p>
+                    </div>
+
+                    <div id="trap-stats" class="stat-strip" style="display: none;">
+                        <div class="stat-cell">
+                            <span>Sisi Atas (a)</span>
+                            <strong id="ts-a">—</strong>
+                        </div>
+                        <div class="stat-cell">
+                            <span>Sisi Bawah (b)</span>
+                            <strong id="ts-b">—</strong>
+                        </div>
+                        <div class="stat-cell">
+                            <span>Tinggi (t)</span>
+                            <strong id="ts-t">—</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECTION 3: DERET BILANGAN ===== -->
+        <section id="sec-3" class="section">
+            <div class="sec-head">
+                <div>
+                    <p class="eyebrow">ALAT 03 / DERET ANGKA</p>
+                    <h1>Deret Bilangan</h1>
+                </div>
+                <button class="btn btn-outline" onclick="tampilMenu()">&larr; Kembali ke Menu</button>
+            </div>
+
+            <div class="split-sidebar">
+                <!-- Konfigurasi -->
+                <div class="box">
+                    <div class="box-head">
+                        <span>KONFIGURASI</span>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="deret-awal">Nilai Awal</label>
+                            <input type="number" id="deret-awal" value="1">
+                        </div>
+                        <div class="field">
+                            <label for="deret-akhir">Nilai Akhir</label>
+                            <input type="number" id="deret-akhir" value="100">
+                        </div>
+                    </div>
+                    <p class="prompt-error field-error" id="deret-error" aria-live="polite"></p>
+
+                    <div class="field" style="margin-bottom: 18px;">
+                        <label>Filter Kelipatan</label>
+                        <div class="chip-group" id="chip-group">
+                            <button type="button" class="chip selected" data-val="2"  onclick="chip_toggle(this)">2</button>
+                            <button type="button" class="chip selected" data-val="3"  onclick="chip_toggle(this)">3</button>
+                            <button type="button" class="chip"          data-val="5"  onclick="chip_toggle(this)">5</button>
+                            <button type="button" class="chip"          data-val="7"  onclick="chip_toggle(this)">7</button>
+                            <button type="button" class="chip"          data-val="10" onclick="chip_toggle(this)">10</button>
+                            <button type="button" class="chip"          data-val="0"  onclick="chip_toggle(this)">Semua</button>
+                        </div>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 20px;">
+                        <label for="deret-mode">Logika Filter</label>
+                        <select id="deret-mode">
+                            <option value="AND">Habis dibagi SEMUA (AND)</option>
+                            <option value="OR">Habis dibagi SALAH SATU (OR)</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-stack">
+                        <button class="btn btn-accent full-w" onclick="deret_generate()">Generate Deret</button>
+                        <button class="btn btn-outline full-w" onclick="deret_reset()">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Output Array -->
+                <div class="stack">
+                    <div class="box">
+                        <div class="box-head">
+                            <span>ELEMEN ARRAY</span>
+                            <span id="deret-count-label" class="mono-muted"></span>
+                        </div>
+                        <div class="deret-output empty-out" id="deret-output">
+                            <span class="empty-note">Belum ada deret yang di-generate.</span>
+                        </div>
+                    </div>
+
+                    <div id="deret-stats-box" class="stat-strip cols-4" style="display: none;">
+                        <div class="stat-cell">
+                            <span>Total</span>
+                            <strong id="ds-count">0</strong>
+                        </div>
+                        <div class="stat-cell">
+                            <span>Jumlah</span>
+                            <strong id="ds-sum">0</strong>
+                        </div>
+                        <div class="stat-cell">
+                            <span>Min</span>
+                            <strong id="ds-min">—</strong>
+                        </div>
+                        <div class="stat-cell">
+                            <span>Max</span>
+                            <strong id="ds-max">—</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SECTION 4: HITUNG DISKON ===== -->
+        <section id="sec-4" class="section">
+            <div class="sec-head">
+                <div>
+                    <p class="eyebrow">ALAT 04 / BELANJA</p>
+                    <h1>Hitung Diskon</h1>
+                </div>
+                <button class="btn btn-outline" onclick="tampilMenu()">&larr; Kembali ke Menu</button>
+            </div>
+
+            <div class="split-2">
+                <div class="box">
+                    <div class="box-head">
+                        <span>DETAIL HARGA</span>
+                    </div>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="diskon-harga">Harga awal (Rp)</label>
+                            <input type="number" id="diskon-harga" min="0" step="any" placeholder="150000">
+                        </div>
+                        <div class="field">
+                            <label for="diskon-persen">Diskon (%)</label>
+                            <input type="number" id="diskon-persen" min="0" max="100" step="any" placeholder="25">
+                        </div>
+                    </div>
+                    <button class="btn btn-accent full-w" onclick="diskon_hitung()">Hitung Harga</button>
+                    <div id="diskon-result" class="output-panel empty" aria-live="polite">
+                        <p>Masukkan harga awal dan persentase diskon.</p>
+                    </div>
+                </div>
+
+                <div class="box discount-note">
+                    <div class="box-head">
+                        <span>RUMUS</span>
+                    </div>
+                    <p>Harga akhir = harga awal − (harga awal × diskon / 100)</p>
+                    <p>Hitungan menggunakan Rupiah dan hasil pembulatan ditampilkan sesuai nilai hitung.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+        <span>ngitungin — hitung cepat, lanjut gas.</span>
+        <a href="tentang.html">Tentang alat ini</a>
+    </footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
